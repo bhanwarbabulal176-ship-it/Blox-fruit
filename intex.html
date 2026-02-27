@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mini Blox Fruit Style Game</title>
+<style>
+body{
+    background:#111;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+}
+button{
+    padding:10px;
+    margin:5px;
+    font-size:16px;
+}
+.box{
+    margin-top:20px;
+}
+#adminPanel{
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:#222;
+    padding:20px;
+    border:2px solid white;
+}
+</style>
+</head>
+<body>
+
+<h1>🔥 Mini Fruit Fighting Game</h1>
+
+<p>Money: <span id="money">0</span></p>
+<p>Level: <span id="level">1</span></p>
+<p>XP: <span id="xp">0</span></p>
+
+<div class="box">
+<h2>Buy Fruits</h2>
+<button onclick="buyFruit('Fire',5000,40)">Fire (5000)</button>
+<button onclick="buyFruit('Ice',4000,30)">Ice (4000)</button>
+<button onclick="buyFruit('Light',8000,60)">Light (8000)</button>
+</div>
+
+<div class="box">
+<h2>Attack</h2>
+<button onclick="attack()">Attack Enemy</button>
+<p>Enemy Health: <span id="enemy">100</span></p>
+</div>
+
+<button onclick="toggleAdmin()" style="position:fixed;top:10px;right:10px;">
+👑 Admin
+</button>
+
+<div id="adminPanel">
+<h2>Admin Panel</h2>
+
+<button onclick="addMoney()">+5000 Money</button><br><br>
+<button onclick="setLevel()">Set Level 10</button><br><br>
+<button onclick="maxDamage()">Max Damage</button><br><br>
+<button onclick="healEnemy()">Reset Enemy</button><br><br>
+<button onclick="resetGame()">Reset Game</button><br><br>
+
+<button onclick="toggleAdmin()">Close</button>
+</div>
+
+<script>
+let money = 1000;
+let level = 1;
+let xp = 0;
+let enemyHealth = 100;
+let damage = 10;
+
+// LOAD GAME
+function loadGame(){
+    if(localStorage.getItem("gameData")){
+        let data = JSON.parse(localStorage.getItem("gameData"));
+        money = data.money;
+        level = data.level;
+        xp = data.xp;
+        enemyHealth = data.enemyHealth;
+        damage = data.damage;
+    }
+}
+
+// SAVE GAME
+function saveGame(){
+    let data = {
+        money: money,
+        level: level,
+        xp: xp,
+        enemyHealth: enemyHealth,
+        damage: damage
+    };
+    localStorage.setItem("gameData", JSON.stringify(data));
+}
+
+function updateUI(){
+    document.getElementById("money").innerText = money;
+    document.getElementById("level").innerText = level;
+    document.getElementById("xp").innerText = xp;
+    document.getElementById("enemy").innerText = enemyHealth;
+}
+
+function buyFruit(name, price, dmg){
+    if(money >= price){
+        money -= price;
+        damage = dmg;
+        alert(name + " Fruit Purchased!");
+        saveGame();
+    } else {
+        alert("Not enough money!");
+    }
+    updateUI();
+}
+
+function attack(){
+    enemyHealth -= damage;
+    xp += 10;
+
+    if(enemyHealth <= 0){
+        enemyHealth = 100;
+        money += 500;
+        alert("Enemy Defeated! +500 Money");
+    }
+
+    if(xp >= 100){
+        xp = 0;
+        level += 1;
+        alert("Level Up!");
+    }
+
+    saveGame();
+    updateUI();
+}
+
+// ADMIN FUNCTIONS
+function toggleAdmin(){
+    let panel = document.getElementById("adminPanel");
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+}
+
+function addMoney(){
+    money += 5000;
+    saveGame();
+    updateUI();
+}
+
+function setLevel(){
+    level = 10;
+    xp = 0;
+    saveGame();
+    updateUI();
+}
+
+function maxDamage(){
+    damage = 200;
+    saveGame();
+    updateUI();
+}
+
+function healEnemy(){
+    enemyHealth = 100;
+    saveGame();
+    updateUI();
+}
+
+function resetGame(){
+    localStorage.clear();
+    location.reload();
+}
+
+loadGame();
+updateUI();
+</script>
+
+</body>
+</html>
